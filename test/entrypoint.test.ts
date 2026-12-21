@@ -98,7 +98,12 @@ describe('isEntryPoint', () => {
   const real = join(dir, 'index.js');
   const link = join(dir, 'mcp-postgres'); // what an npm bin stub looks like
   writeFileSync(real, '');
-  symlinkSync(real, link);
+  let canLink = true;
+  try { symlinkSync(real, link); }
+  catch (err) {
+    if (process.platform !== 'win32' || (err as NodeJS.ErrnoException).code !== 'EPERM') throw err;
+    canLink = false;
+  }
 
   it('is false without an argv[1]', () => {
     expect(isEntryPoint(undefined, pathToFileURL(real).href)).toBe(false);
@@ -109,7 +114,7 @@ describe('isEntryPoint', () => {
     expect(isEntryPoint(real, pathToFileURL(real).href)).toBe(true);
   });
 
-  it('is true when argv[1] is a symlink to the module (npm bin stub)', () => {
+  it.skipIf(!canLink)('is true when argv[1] is a symlink to the module (npm bin stub)', () => {
     expect(isEntryPoint(link, pathToFileURL(real).href)).toBe(true);
   });
 
@@ -136,7 +141,7 @@ describe('bootstrap', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { proc, handlers, exited } = fakeProcess({ DATABASE_URL: 'postgres://u:p@h:5432/d' });
     const [, serverTransport] = InMemoryTransport.createLinkedPair();
-    bootstrap('/app/index.js', 'file:///app/index.js', proc, () => serverTransport);
+    bootstrap('/app/index.js', pathToFileURL('/app/index.js').href, proc, () => serverTransport);
     await vi.waitFor(() => expect(handlers.SIGINT).toBeDefined());
     handlers.SIGINT();
     await expect(exited).resolves.toBe(0);
@@ -146,7 +151,7 @@ describe('bootstrap', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { proc, exited } = fakeProcess({ PG_SSLMODE: 'verify_full' }); // typo -> loadConfig throws
     const [, serverTransport] = InMemoryTransport.createLinkedPair();
-    bootstrap('/app/index.js', 'file:///app/index.js', proc, () => serverTransport);
+    bootstrap('/app/index.js', pathToFileURL('/app/index.js').href, proc, () => serverTransport);
     await expect(exited).resolves.toBe(1);
     expect(log).toHaveBeenCalledWith('[postgres-server] fatal:', expect.objectContaining({ message: expect.stringMatching(/unrecognized sslmode/) }));
   });
