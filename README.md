@@ -2,6 +2,14 @@
 
 A PostgreSQL MCP server for Kilo and other stdio clients, with an integrated single-hop SSH tunnel. The default mode is read-only. This fork of [Anton Orlov's server](https://github.com/antonorlov/mcp-postgres-server/tree/d75a277) adds OpenSSH host lookup, compatibility with common SSH MCP variables and Windows tests. The original MIT license is retained.
 
+## Run with npm
+
+Use Node.js 22 or 24. For a stdio client such as Kilo, use the following command array with the environment shown below.
+
+```json
+["npx", "-y", "@inoke/pg-ssh-mcp@1.0.0"]
+```
+
 ## Install from source
 
 Use Node.js 22 or 24 and Git. Keep optional dependencies enabled for SSH.
@@ -56,4 +64,4 @@ The prepare script builds the server. Point Kilo directly at Node and the compil
 
 Run npm run build after edits. Integration tests require PG_TEST_URL pointing to an isolated disposable PostgreSQL database. They create and drop test objects. Never use a production URL. Windows may skip the symbolic link test if the account lacks that privilege.
 
-This fork is distributed from source. The upstream registry manifests and packaging scripts refer to the original project. Do not use them to publish this fork.
+The upstream registry manifests and packaging scripts refer to the original project. Do not use them to publish this fork.
