@@ -2,33 +2,16 @@
 
 A PostgreSQL MCP server for Kilo and other stdio clients, with an integrated single-hop SSH tunnel. The default mode is read-only. This fork of [Anton Orlov's server](https://github.com/antonorlov/mcp-postgres-server/tree/d75a277) adds OpenSSH host lookup, compatibility with common SSH MCP variables and Windows tests. The original MIT license is retained.
 
-## Run with npm
+## Kilo setup with npx
 
-Use Node.js 22 or 24. For a stdio client such as Kilo, use the following command array with the environment shown below.
-
-```json
-["npx", "-y", "@inoke/pg-ssh-mcp@1.0.0"]
-```
-
-## Install from source
-
-Use Node.js 22 or 24 and Git. Keep optional dependencies enabled for SSH.
-
-```sh
-git clone https://github.com/manuel-84/pg-ssh-mcp.git
-cd pg-ssh-mcp
-npm ci
-npm test
-```
-
-The prepare script builds the server. Point Kilo directly at Node and the compiled entry point. This avoids launching npx or a separate SSH process. Replace all example values locally. Keep credentials outside version control.
+Use Node.js 22 or 24 with npm. Merge the following entry into your Kilo configuration and replace the example values locally. Keep credentials outside version control. The SSH tunnel starts automatically.
 
 ```json
 {
   "mcp": {
     "postgres-dev": {
       "type": "local",
-      "command": ["C:/Program Files/nodejs/node.exe", "C:/Tools/pg-ssh-mcp/build/index.js"],
+      "command": ["npx", "-y", "@inoke/pg-ssh-mcp@1.0.0"],
       "environment": {
         "PG_HOST": "db.internal.example",
         "PG_PORT": "5432",
@@ -59,6 +42,19 @@ The prepare script builds the server. Point Kilo directly at Node and the compil
 - DATABASE_URI maps to DATABASE_URL. DATABASE_SSL=true selects verify-full and false selects disable. TLS parameters in a URI take priority. Disabling database TLS leaves the network segment from the SSH server to PostgreSQL unencrypted.
 - The native PG_SSH_HOST, PG_SSH_PORT, PG_SSH_USER, PG_SSH_PRIVATE_KEY and PG_SSH_KNOWN_HOSTS variables also work. Choose one configuration style. Conflicting aliases are rejected.
 - Use list_schemas, list_tables, describe_table and query to inspect data. See [security notes](SECURITY.md) and [upstream tool documentation](https://github.com/antonorlov/mcp-postgres-server/blob/d75a277/README.md).
+
+## Optional local build
+
+To run a checkout from source, use Node.js 22 or 24 and Git.
+
+```sh
+git clone https://github.com/manuel-84/pg-ssh-mcp.git
+cd pg-ssh-mcp
+npm ci
+npm test
+```
+
+The prepare script compiles the server. For this option only, replace the command array above with `["node", "/absolute/path/to/pg-ssh-mcp/build/index.js"]` using the actual path to your checkout.
 
 ## Development
 
