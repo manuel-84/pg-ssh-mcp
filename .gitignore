@@ -10,3 +10,10 @@ coverage/
 .idea/
 .vscode/
 dist/
+
+*.key
+*.pem
+*.ppk
+known_hosts
+.kilo/
+.kilocode/

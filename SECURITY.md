@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Report privately via
-[GitHub security advisories](https://github.com/antonorlov/mcp-postgres-server/security/advisories/new)
+[GitHub security advisories](https://github.com/manuel-84/pg-ssh-mcp/security/advisories/new)
 ("Security" tab -> "Report a vulnerability"). Do **not** open a public issue.
 
 ## The real boundary is the database role

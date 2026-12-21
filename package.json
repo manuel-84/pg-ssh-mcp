@@ -1,11 +1,10 @@
 {
-  "name": "mcp-postgres-server",
+  "name": "pg-ssh-mcp",
   "version": "0.3.1",
   "description": "MCP server for PostgreSQL: local, Docker, RDS, Neon, Supabase, or behind an SSH bastion.",
   "type": "module",
-  "mcpName": "io.github.antonorlov/mcp-postgres-server",
   "bin": {
-    "mcp-postgres": "build/index.js"
+    "pg-ssh-mcp": "build/index.js"
   },
   "files": [
     "build"
@@ -19,8 +18,7 @@
     "watch": "tsc --watch",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "inspector": "npx @modelcontextprotocol/inspector build/index.js",
-    "build:mcpb": "npm run build && node scripts/build-mcpb.mjs"
+    "inspector": "npx @modelcontextprotocol/inspector build/index.js"
   },
   "keywords": [
     "mcp",
@@ -56,16 +54,17 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/antonorlov/mcp-postgres-server.git"
+    "url": "git+https://github.com/manuel-84/pg-ssh-mcp.git"
   },
-  "homepage": "https://github.com/antonorlov/mcp-postgres-server#readme",
+  "homepage": "https://github.com/manuel-84/pg-ssh-mcp",
   "bugs": {
-    "url": "https://github.com/antonorlov/mcp-postgres-server/issues"
-  },
-  "publishConfig": {
-    "access": "public"
+    "url": "https://github.com/manuel-84/pg-ssh-mcp/issues"
   },
   "optionalDependencies": {
     "ssh2": "^1.17.0"
-  }
+  },
+  "private": true,
+  "contributors": [
+    "manuel-84"
+  ]
 }
