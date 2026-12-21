@@ -646,10 +646,10 @@ function registerTools(server: McpServer, db: Database, config: ServerConfig): v
           'Because the server was started with PG_ALLOW_WRITE=true, the statement is sent directly and can modify data - use the execute tool for writes and this for reads. Send exactly one statement per call. ' +
           'Returns {rows, rowCount, returnedRows, truncated}, plus hint when truncated is true. ' +
           capHint,
-      inputSchema: {
+      inputSchema: z.strictObject({
         sql: z.string().describe('One SQL statement. Use $1, $2, ... for parameters.'),
         params: paramsShape,
-      },
+      }),
       annotations: { readOnlyHint: config.readOnly, openWorldHint: false },
     },
     async ({ sql, params }) => reply(await db.query(sql, params))
@@ -665,12 +665,12 @@ function registerTools(server: McpServer, db: Database, config: ServerConfig): v
           'Use the query tool for anything that reads. Send exactly one complete statement per call; do not use explicit transaction or session control (BEGIN, COMMIT, SET, ...). ' +
           'Prefer $1, $2 placeholders with the params array. This tool exists because the server was started with PG_ALLOW_WRITE=true. ' +
           'Returns {rowCount, command}; rowCount is null for statements that affect no rows, such as DDL.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         sql: z
           .string()
           .describe('One INSERT / UPDATE / DELETE / DDL statement. Use $1, $2, ... for parameters.'),
         params: paramsShape,
-      },
+      }),
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
     },
     async ({ sql, params }) => reply(await db.execute(sql, params))
@@ -696,9 +696,9 @@ function registerTools(server: McpServer, db: Database, config: ServerConfig): v
       description:
         "List all tables in a schema (default: 'public'). Use this before querying tables you have not seen yet, then call describe_table for column details. " +
         'Returns {tables: [name, ...]}.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         schema: z.string().optional().describe("Schema name (default: 'public')"),
-      },
+      }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async ({ schema }) => reply(await db.listTables(schema ?? DEFAULT_SCHEMA))
@@ -711,10 +711,10 @@ function registerTools(server: McpServer, db: Database, config: ServerConfig): v
       description:
         'Show the structure of one table: column names, data types, nullability, defaults, and primary-key membership. Call this before writing non-trivial queries against a table. ' +
         'Returns {columns: [{column, type, nullable, default, is_primary_key}, ...]}.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         table: z.string().describe('Table name'),
         schema: z.string().optional().describe("Schema name (default: 'public')"),
-      },
+      }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async ({ table, schema }) => reply(await db.describeTable(schema ?? DEFAULT_SCHEMA, table))
@@ -730,13 +730,13 @@ function registerTools(server: McpServer, db: Database, config: ServerConfig): v
           'Only use this when the user explicitly asks to connect elsewhere or the configured connection fails - normal operation uses the connection from the environment. ' +
           'Read-only mode and the statement timeout are re-applied to the new connection. ' +
           'Returns {message, host, database}.',
-        inputSchema: {
+        inputSchema: z.strictObject({
           host: z.string().describe('Database host'),
           port: z.number().optional().describe('Database port (default: 5432)'),
           user: z.string().describe('Database user'),
           password: z.string().describe('Database password'),
           database: z.string().describe('Database name'),
-        },
+        }),
         annotations: { readOnlyHint: false, openWorldHint: true },
       },
       async ({ host, port, user, password, database }) => {
