@@ -2,6 +2,24 @@
 
 Connect an MCP client to PostgreSQL over standard input and output (`stdio`). The server supports direct connections and an optional single-hop SSH tunnel. Queries run in read-only mode by default.
 
+## Why this fork?
+
+Use the Inoke fork if you already trust your SSH server through OpenSSH’s `known_hosts` file or want to reuse connection settings from another PostgreSQL MCP server.
+
+[Anton Orlov’s original server](https://github.com/antonorlov/mcp-postgres-server/tree/d75a277848073248c1520045e1f2a8854ddd3eaf) already provides direct PostgreSQL access, single-hop SSH tunneling, SHA256 host-key verification, schema inspection, read-only queries and optional writes. This fork keeps those features and changes how you configure and install the server.
+
+| Area | Original at `d75a277` | Inoke 1.0.0 |
+| --- | --- | --- |
+| SSH host verification | Set `PG_SSH_FINGERPRINT` explicitly | Supply the fingerprint or point to a verified `known_hosts` file with `SSH_KNOWN_HOSTS_PATH` |
+| Connection settings | Uses `DATABASE_URL`, `PG_ALLOW_WRITE` and `PG_SSH_*` | Also accepts `DATABASE_URI`, `DATABASE_SSL`, `READ_ONLY` and selected `SSH_*` aliases |
+| Configuration checks | Reads the original variable names | Rejects conflicting values for mapped settings and refuses to start if `SSH_ENABLED=true` lacks a host |
+| SSH installation | `ssh2` is an optional dependency | `ssh2` is a regular dependency, so SSH works when optional packages are omitted |
+| Windows testing | Entry-point tests assume Unix file URLs and symlink privileges | Uses platform-specific file URLs, tests Windows key paths and skips the symlink check if Windows denies permission |
+
+**Migration example.** If your configuration uses `READ_ONLY=true`, its equivalent is `PG_ALLOW_WRITE=false`. Set just one of these variables. For SSH, the fork matches exact or hashed hostnames and checks the port. If several distinct keys match, use a verified fingerprint instead of the file.
+
+See the [source comparison](https://github.com/manuel-84/pg-ssh-mcp/compare/d75a277...97b8b6d) for the full release changes, including the MCP SDK update and migration to Zod 4.
+
 ## Quick start
 
 Install Node.js 22 or 24 with npm. Register a local `stdio` server in your MCP client and give it a name such as `postgres-dev`. The client starts this process for you.
