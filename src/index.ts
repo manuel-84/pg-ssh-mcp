@@ -10,6 +10,7 @@ import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import pg from 'pg';
 import { parse as parseConnectionString, toClientConfig } from 'pg-connection-string';
 import { z } from 'zod';
+import { normalize } from './compat.js';
 import net from 'node:net';
 import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -788,7 +789,7 @@ export interface ProcessLike {
 }
 
 export async function main(proc: ProcessLike, transport: Transport): Promise<void> {
-  const cfg = loadConfig(proc.env);
+  const cfg = loadConfig(normalize(proc.env));
   // Load the optional SSH connector (and ssh2) only when configured; a direct connection uses the default.
   const connector = cfg.ssh ? (await import('./ssh-connector.js')).createSshConnector(cfg.ssh) : defaultConnector;
   const app = createApp(cfg, connector);
